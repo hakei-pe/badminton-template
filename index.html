@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F4E79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="배드민턴 리그전">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>배드민턴 리그전</title>
+<style>
+  :root {
+    --navy: #1F4E79; --navy-2: #2E75B6; --bg: #F3F6FA; --card: #FFFFFF;
+    --ink: #1A2433; --sub: #5B6878; --line: #E1E7EF;
+    --win: #1E7B3C; --win-bg: #E3F4E8; --lose: #B42318; --lose-bg: #FDECEA;
+    --gold: #F5C542; --silver: #C9CED6; --bronze: #E3A27A;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  body { padding-bottom: 40px; }
+  button { font-family: inherit; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+  header { background: var(--navy); color: #fff; padding: 16px 0 14px; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: -0.3px; }
+  header .sub { font-size: 12px; opacity: .8; margin-top: 4px; }
+
+  .classes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 14px 0 10px; }
+  .classes button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 0;
+    font-size: 15px; font-weight: 600; color: var(--sub); cursor: pointer; }
+  .classes button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #E6ECF3; border-radius: 12px; padding: 4px; gap: 4px; }
+  .tabs button { border: 0; background: transparent; border-radius: 9px; padding: 11px 0; font-size: 15px;
+    font-weight: 600; color: var(--sub); cursor: pointer; }
+  .tabs button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .card { background: var(--card); border-radius: 16px; padding: 18px 16px; margin-top: 14px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.05); border: 1px solid var(--line); }
+  .card h2 { margin: 0 0 12px; font-size: 17px; }
+  .muted { color: var(--sub); font-size: 13px; }
+  .hidden { display: none !important; }
+
+  /* 번호 고르기 */
+  .who h2 { font-size: 20px; margin-bottom: 4px; }
+  .pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+  .pick button { border: 1px solid #CBD5E1; background: #fff; border-radius: 12px; padding: 12px 2px 10px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 70px; justify-content: center; }
+  .pick button b { font-size: 22px; color: var(--ink); }
+  .pick button span { font-size: 11px; color: var(--sub); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick button:active { background: #EEF4FB; border-color: var(--navy-2); }
+  .pick button.full { background: #F6F8FB; border-style: dashed; }
+  .pick button.full b { color: #9AA6B5; }
+  .pick button em.xb { font-style: normal; font-size: 10px; font-weight: 700; color: var(--navy-2); background: #E8F0F9; border-radius: 999px; padding: 1px 6px; }
+  .pick button em.xb.end { color: #5B6878; background: #E6ECF3; }
+  @media (min-width: 600px) { .pick { grid-template-columns: repeat(6, 1fr); } }
+
+  /* 내 화면 */
+  .mehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mehead .hi { font-size: 13px; color: var(--sub); }
+  .mehead .nm { font-size: 24px; font-weight: 800; }
+  .endbtn { border: 0; background: var(--ink); color: #fff; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; flex: none; }
+  .idle { font-size: 12px; color: var(--sub); margin-top: 6px; }
+
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .summary div { background: #F6F8FB; border-radius: 12px; padding: 10px 4px; text-align: center; }
+  .summary b { display: block; font-size: 20px; }
+  .summary span { font-size: 12px; color: var(--sub); }
+  .summary .sw b { color: var(--win); } .summary .sl b { color: var(--lose); }
+  .today { margin-top: 12px; font-size: 13px; color: var(--sub); }
+  .today.full { color: #8A4B00; font-weight: 600; }
+  .dots { display: inline-flex; gap: 4px; vertical-align: -1px; margin-left: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #D5DEE8; display: inline-block; }
+  .dots i.on { background: var(--navy-2); }
+  .progress { margin-top: 12px; }
+  .progress .track { height: 12px; background: #E6ECF3; border-radius: 999px; overflow: hidden; display: flex; }
+  .progress .track i { display: block; height: 100%; }
+  .progress .tw { background: #34A853; } .progress .tl { background: #E5674F; }
+  .progress p { margin: 6px 0 0; font-size: 13px; color: var(--sub); display: flex; justify-content: space-between; }
+
+  .filters { display: flex; gap: 6px; margin: 16px 0 10px; }
+  .filters button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 0;
+    font-size: 13px; font-weight: 600; color: var(--sub); cursor: pointer; }
+  .filters button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(5, 1fr); } }
+  .tile { border-radius: 12px; padding: 10px 6px 9px; text-align: center; border: 1.5px solid transparent; min-height: 84px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .tile .no { font-size: 20px; font-weight: 800; }
+  .tile .nm { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .st { font-size: 12px; font-weight: 700; margin-top: 3px; }
+  .tile .when { font-size: 10px; color: var(--sub); }
+  .tile.w { background: var(--win-bg); border-color: #B7E1C3; } .tile.w .st { color: var(--win); }
+  .tile.l { background: var(--lose-bg); border-color: #F6C6BF; } .tile.l .st { color: var(--lose); }
+  .tile.todo { background: #fff; border: 1.5px dashed #9FB3C8; cursor: pointer; color: var(--ink); }
+  .tile.todo .st { color: var(--navy-2); }
+  .tile.todo:active { background: #EEF4FB; }
+  .tile.rest { background: #F6F8FB; border: 1.5px dashed #D5DEE8; color: #9AA6B5; cursor: pointer; }
+  .tile.rest .st { color: #9AA6B5; }
+  .tile.new { animation: pop .6s ease; }
+  @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--sub); margin-top: 12px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; }
+  .empty { text-align: center; color: var(--sub); padding: 24px 0 8px; font-size: 14px; }
+  .done { text-align: center; padding: 18px; border-radius: 12px; background: var(--win-bg); color: var(--win); font-weight: 700; }
+  .warn { margin-top: 14px; background: #F6F8FB; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--sub); line-height: 1.5; }
+
+  .undo { display: flex; align-items: center; gap: 12px; margin-top: 14px; background: #FFF8E1; border: 1px solid #F3D98B;
+    border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+  .undo > div { flex: 1; min-width: 0; }
+  .undo b { font-size: 13px; color: #7A5B00; }
+  .undo button { flex: none; border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px;
+    background: #fff; color: var(--lose); border: 1px solid #F1B5AC; cursor: pointer; }
+  .undo button.sure { background: var(--lose); color: #fff; }
+  .sc { display: inline-block; background: #EEF2F7; border-radius: 6px; padding: 1px 7px; margin: 0 6px;
+    font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 순위 · 최근 기록 · 대진표 */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { font-size: 12px; color: var(--sub); font-weight: 600; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 4px; text-align: center; border-bottom: 1px solid var(--line); }
+  td.name { text-align: left; font-weight: 600; }
+  .rk { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; font-weight: 800; }
+  .rk.r1 { background: var(--gold); } .rk.r2 { background: var(--silver); } .rk.r3 { background: var(--bronze); }
+  .pos { color: var(--win); } .neg { color: var(--lose); }
+  .recent { list-style: none; padding: 0; margin: 0; }
+  .recent li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .recent li:first-child { border-top: 0; }
+  .recent .t { color: var(--sub); font-size: 12px; width: 70px; flex: none; }
+  .recent .m { flex: 1; min-width: 0; }
+  .recent .w { font-weight: 700; }
+  .recent .x { text-decoration: line-through; color: #9AA6B5; }
+  .matrix { overflow: auto; max-height: 70vh; border: 1px solid var(--line); border-radius: 10px; }
+  .matrix table { font-size: 12px; width: auto; }
+  .matrix th, .matrix td { min-width: 44px; padding: 6px 2px; border: 1px solid var(--line); white-space: nowrap; }
+  .matrix thead th { position: sticky; top: 0; background: #F8FAFC; z-index: 1; }
+  .matrix .rowh { position: sticky; left: 0; background: #F8FAFC; text-align: left; padding: 6px 8px; font-weight: 600; z-index: 2; }
+  .matrix thead .rowh { z-index: 3; }
+  .matrix td.self { background: #CBD5E1; }
+  .matrix td.w { background: var(--win-bg); color: var(--win); font-weight: 700; }
+  .matrix td.l { background: var(--lose-bg); color: var(--lose); }
+
+  .bar { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .link { background: none; border: 0; color: var(--navy-2); font-weight: 600; font-size: 14px; cursor: pointer; padding: 6px 0; }
+
+  /* 입력 창 */
+  .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+  .overlay.show { display: flex; }
+  .sheet { background: #fff; border-radius: 22px 22px 0 0; width: 100%; max-width: 560px; padding: 18px 18px 24px;
+    animation: up .22s ease-out; max-height: 92vh; overflow: auto; }
+  @media (min-width: 600px) { .overlay { align-items: center; } .sheet { border-radius: 22px; } }
+  @keyframes up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .sheet .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .sheet h3 { margin: 0; font-size: 18px; }
+  .x { border: 0; background: #EEF2F7; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--sub); }
+  .duel { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: start; }
+  .side { text-align: center; border-radius: 14px; padding: 12px 8px; background: #F6F8FB; border: 2px solid transparent; transition: all .15s; }
+  .side.win { background: var(--win-bg); border-color: #8FD0A3; }
+  .side .who2 { font-size: 12px; color: var(--sub); }
+  .side .pn { font-size: 17px; font-weight: 800; margin: 2px 0 10px; word-break: keep-all; min-height: 22px; }
+  .side .crown { height: 18px; font-size: 14px; }
+  .score { display: grid; grid-template-columns: 40px 1fr 40px; border: 1px solid #CBD5E1; border-radius: 10px; overflow: hidden; background: #fff; height: 54px; }
+  .score button { border: 0; background: #F1F5F9; font-size: 22px; color: var(--navy); cursor: pointer; }
+  .score input { border: 0; width: 100%; text-align: center; font-size: 26px; font-weight: 800; padding: 0; font-family: inherit; color: var(--ink); }
+  .score input:focus { outline: none; background: #F7FBFF; }
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+  .quick button { border: 1px solid #D5DEE8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; font-weight: 700; color: var(--navy); cursor: pointer; }
+  .quick button:active { background: #EEF4FB; }
+  .vs { align-self: center; font-weight: 800; color: #9AA6B5; font-size: 13px; letter-spacing: 2px; padding-top: 40px; }
+  .codebox { margin-top: 16px; }
+  .codebox label { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 6px; }
+  .codebox input { width: 100%; font-size: 20px; padding: 12px; border: 1px solid #CBD5E1; border-radius: 10px; text-align: center;
+    letter-spacing: 6px; font-weight: 700; font-family: inherit; }
+  .codeok { margin-top: 14px; font-size: 12px; color: var(--sub); text-align: center; }
+  .btn { width: 100%; margin-top: 16px; border: 0; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 800;
+    background: var(--navy); color: #fff; cursor: pointer; }
+  .btn:disabled { background: #CBD5E1; color: #fff; cursor: default; }
+  .btn.go { background: var(--win); }
+  .hint { text-align: center; font-size: 12px; color: var(--sub); margin-top: 10px; }
+
+  .confirmbox { text-align: center; }
+  .cm { display: inline-flex; align-items: center; gap: 8px; background: #F6F8FB; border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 700; }
+  .cm .sc { font-size: 17px; }
+  .ask { margin: 14px 0 4px; font-size: 18px; line-height: 1.45; }
+  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+  @media (min-width: 600px) { .pad { grid-template-columns: repeat(6, 1fr); } }
+  .pad button { border: 1px solid #CBD5E1; background: #fff; border-radius: 12px; padding: 14px 0; font-size: 20px; font-weight: 800; color: var(--ink); cursor: pointer; }
+  .pad button:active { background: #EEF4FB; border-color: var(--navy-2); }
+  .btn.ghost2 { background: #EEF2F7; color: var(--navy); font-size: 15px; padding: 13px; }
+  .more { text-align: center; color: var(--sub); font-size: 13px; padding: 14px 0 2px; line-height: 1.5; }
+  /* 조별 리그 */
+  .stagebar { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); }
+  .stagebar b { color: var(--navy); font-size: 14px; }
+  .g0 { background: #DCEBFA; color: #1F4E79; } .g1 { background: #DDF2E3; color: #1E6B35; }
+  .g2 { background: #FFF1CC; color: #7A5B00; } .g3 { background: #FBE3E6; color: #9B2C3A; }
+  .pick button i.gt { font-style: normal; font-size: 10px; font-weight: 800; border-radius: 6px; padding: 0 5px; margin-top: -2px; }
+  .gpill { display: inline-block; font-size: 14px; font-weight: 800; border-radius: 8px; padding: 2px 9px; margin-left: 8px; vertical-align: 3px; }
+  .intro { margin-top: 12px; border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 700; background: #EEF4FB; color: var(--navy); }
+  .intro.up { background: var(--win-bg); color: var(--win); }
+  .intro.down { background: #FFF8E1; color: #7A5B00; }
+  .histline { margin-top: 10px; font-size: 12.5px; color: var(--sub); line-height: 1.6; }
+  .histline span { white-space: nowrap; }
+  .histline span.now { color: var(--navy); font-weight: 700; }
+  .summary b.sm { font-size: 16px; padding: 2px 0; }
+  .ghead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .ghead h2 { margin: 0 !important; }
+  .ghead .gpill { margin: 0; font-size: 16px; }
+  tr.zup td { background: #F1FAF3; }
+  .ztag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+  .ztag.up { background: var(--win-bg); color: var(--win); }
+  .ztag.dn { background: #EEF2F7; color: var(--sub); font-weight: 600; }
+  .gnote { font-size: 12px; color: var(--sub); margin: 10px 0 0; }
+  .mgroup { margin-top: 18px; } .mgroup:first-child { margin-top: 0; }
+  .mgroup h3 { margin: 0 0 8px; font-size: 15px; }
+  /* 복식 */
+  .dnext { margin-top: 12px; border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 700; background: #FFF8E1; color: #7A5B00; }
+  .dnext.now { background: var(--win-bg); color: var(--win); }
+  .dcards { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .dcard { display: grid; grid-template-columns: 58px 1fr auto; gap: 10px; align-items: center; text-align: left; width: 100%;
+    border-radius: 14px; padding: 12px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; color: var(--ink); }
+  .dcard .dno { font-size: 20px; font-weight: 900; text-align: center; }
+  .dcard .dno small { display: block; font-size: 10px; font-weight: 600; color: var(--sub); }
+  .dcard .who { line-height: 1.55; }
+  .dcard .who b { font-weight: 700; }
+  .dcard .who .lb { display: inline-block; width: 34px; font-size: 11px; color: var(--sub); font-weight: 600; }
+  .dcard .res { font-weight: 800; font-size: 14px; text-align: right; white-space: nowrap; }
+  .dcard.todo { border: 1.5px dashed #9FB3C8; cursor: pointer; }
+  .dcard.todo .res { color: var(--navy-2); }
+  .dcard.now { border: 2px solid var(--win); background: #F6FCF8; }
+  .dcard.w { background: var(--win-bg); border-color: #B7E1C3; } .dcard.w .res { color: var(--win); }
+  .dcard.l { background: var(--lose-bg); border-color: #F6C6BF; } .dcard.l .res { color: var(--lose); }
+  .dtag { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; }
+  .dtag.chg { background: #FFF1CC; color: #7A5B00; } .dtag.help { background: #EEF2F7; color: var(--sub); }
+  .side .pn.team { font-size: 15px; line-height: 1.4; white-space: pre-line; }
+  .mlist td { padding: 8px 4px; font-size: 13px; } .mlist td.t { text-align: left; line-height: 1.45; }
+  .mlist tr.nowrow td { background: #F1FAF3; font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: #111827; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 600;
+    transition: all .25s; z-index: 60; max-width: calc(100% - 32px); text-align: center; word-break: keep-all; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.ok { background: var(--win); } .toast.err { background: var(--lose); }
+  .loading { text-align: center; color: var(--sub); padding: 30px 0; }
+  .spin { width: 22px; height: 22px; border: 3px solid #CBD5E1; border-top-color: var(--navy); border-radius: 50%;
+    animation: sp .8s linear infinite; margin: 0 auto 10px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .error { background: var(--lose-bg); color: var(--lose); border-radius: 12px; padding: 14px; margin-top: 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🏸 배드민턴 리그전</h1>
+    <div class="sub">내 번호를 누르고, 경기한 친구 카드를 눌러 결과를 저장해요</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="classes" id="classes"></div>
+  <div class="stagebar hidden" id="stagebar"></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="me" class="on">내 경기</button>
+    <button data-tab="rank">순위</button>
+    <button data-tab="bracket">대진표</button>
+  </div>
+
+  <div id="loading" class="loading"><div class="spin"></div>불러오는 중…</div>
+  <div id="loadError" class="error hidden"></div>
+
+  <!-- 내 경기 -->
+  <section id="tab-me" class="hidden">
+    <div class="undo hidden" id="undoBar">
+      <div><b>방금 저장한 기록</b><div id="undoText"></div></div>
+      <button id="undoBtn">취소</button>
+    </div>
+    <div class="card" id="meCard"></div>
+  </section>
+
+  <!-- 순위 -->
+  <section id="tab-rank" class="hidden">
+    <div id="groupRank"></div>
+    <div class="card" id="rankCard">
+      <h2 id="rankTitle">순위표</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>순위</th><th style="text-align:left">이름</th><th>경기</th><th>승</th><th>패</th><th>득실</th><th>승률</th></tr></thead>
+          <tbody id="rankBody"></tbody>
+        </table>
+      </div>
+      <div class="more" id="rankMore"></div>
+      <p class="muted" style="margin:12px 0 0">순위는 승수 → 승률 → 득실 순으로 정해요.</p>
+    </div>
+    <div class="card" id="recentCard">
+      <h2>최근 기록</h2>
+      <ul class="recent" id="recent"></ul>
+    </div>
+  </section>
+
+  <!-- 대진표 -->
+  <section id="tab-bracket" class="hidden">
+    <div class="card">
+      <h2 style="margin-bottom:4px" id="brTitle">전체 대진표</h2>
+      <p class="muted" style="margin:0 0 12px" id="brSub">가로줄 학생 기준 점수예요. 초록=승, 빨강=패</p>
+      <div id="matrixBox"></div>
+    </div>
+  </section>
+
+  <div class="bar">
+    <span class="muted" id="updated"></span>
+    <button class="link" id="refresh">↻ 새로고침</button>
+  </div>
+</div>
+
+<!-- 결과 입력 창 -->
+<div class="overlay" id="sheetWrap">
+  <div class="sheet">
+    <div class="top"><h3 id="sheetTitle">경기 결과 입력</h3><button class="x" id="sheetClose" aria-label="닫기">✕</button></div>
+    <div id="step1">
+    <div class="duel">
+      <div class="side" id="sideA">
+        <div class="crown"></div><div class="who2">나</div><div class="pn" id="nameA"></div>
+        <div class="score"><button type="button" data-step="sa:-1">−</button><input id="sa" type="number" inputmode="numeric" min="0" max="30" placeholder="0"><button type="button" data-step="sa:1">+</button></div>
+        <div class="quick"><button type="button" data-q="sa:11">11</button><button type="button" data-q="sa:15">15</button><button type="button" data-q="sa:21">21</button></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="side" id="sideB">
+        <div class="crown"></div><div class="who2">상대</div><div class="pn" id="nameB"></div>
+        <div class="score"><button type="button" data-step="sb:-1">−</button><input id="sb" type="number" inputmode="numeric" min="0" max="30" placeholder="0"><button type="button" data-step="sb:1">+</button></div>
+        <div class="quick"><button type="button" data-q="sb:11">11</button><button type="button" data-q="sb:15">15</button><button type="button" data-q="sb:21">21</button></div>
+      </div>
+    </div>
+    <div class="codebox hidden" id="codeBox">
+      <label for="code">입력 코드 <span class="muted">(선생님께 받은 숫자)</span></label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+    </div>
+    <div class="codeok hidden" id="codeOk">🔒 입력 코드가 이 기기에 저장되어 있어요 · <a href="#" id="changeCode" style="color:var(--navy-2)">코드 바꾸기</a></div>
+    <button class="btn" id="saveBtn" disabled>점수를 입력해 주세요</button>
+    <div class="hint" id="sheetHint">다음 단계에서 상대 친구가 직접 확인해요</div>
+    </div>
+    <div id="step2" class="hidden">
+      <div class="confirmbox">
+        <div class="cm" id="confirmMatch"></div>
+        <p class="ask">🤝 <b id="askName"></b> 친구가 직접<br>자기 번호를 눌러 확인해 주세요</p>
+      </div>
+      <div class="pad" id="pad"></div>
+      <button class="btn ghost2" id="backBtn">‹ 점수 다시 고치기</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+/* ── 깃허브에서 열었을 때: google.script.run 대신 Apps Script 주소로 요청 ──
+ * Apps Script 안에서 열면 이 부분은 아무 일도 하지 않아요. */
+(function () {
+  if (window.google && google.script && google.script.run) return;
+  var FNS = ['getClassData', 'submitGame', 'submitDoubles', 'undoGame'];
+  function call(fn, args, ok, fail) {
+    var url = window.API_URL || '';
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
+      setTimeout(function () { fail(new Error('config.js에 Apps Script 웹앱 주소(…/exec)를 넣어 주세요.')); }, 0); return;
+    }
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 30000);
+    fetch(url, {
+      method: 'POST', redirect: 'follow', signal: ctrl ? ctrl.signal : undefined,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // 사전 요청(CORS) 없이 보내기
+      body: JSON.stringify({ fn: fn, args: args })
+    }).then(function (r) { return r.text(); })
+      .then(function (t) {
+        clearTimeout(timer);
+        var res; try { res = JSON.parse(t); } catch (e) { throw new Error('서버 응답이 이상해요. 웹앱 배포 설정(모든 사용자)을 확인해 주세요.'); }
+        if (res.ok) ok(res.result); else fail(new Error(res.error));
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        fail(e && e.name === 'AbortError' ? new Error('응답이 너무 늦어요. 인터넷 연결을 확인하고 다시 해 주세요.')
+          : e instanceof TypeError ? new Error('서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.') : e);
+      });
+  }
+  window.google = window.google || {};
+  google.script = {};
+  Object.defineProperty(google.script, 'run', { get: function () {
+    var ok = function () {}, fail = function () {}, r = {
+      withSuccessHandler: function (f) { ok = f; return r; },
+      withFailureHandler: function (f) { fail = f; return r; }
+    };
+    FNS.forEach(function (fn) { r[fn] = function () { call(fn, Array.prototype.slice.call(arguments), ok, fail); }; });
+    return r;
+  } });
+})();
+</script>
+<script>
+  var CLASS_COUNT = 6, IDLE_SECONDS = 90;
+  var state = { cls: 1, tab: 'me', data: null, me: null, op: null, filter: 'all', busy: false, undo: null, fresh: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function forget(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function toast(msg, kind) {
+    var t = $('toast');
+    t.textContent = msg; t.className = 'toast show ' + (kind || '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = 'toast'; }, kind === 'err' ? 4200 : 2600);
+  }
+  function codeKey() { return 'league_code_' + state.cls; }
+  var DEVICE = recall('league_device');
+  if (!DEVICE) { DEVICE = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).replace(/[^0-9a-z]/g, ''); store('league_device', DEVICE); }
+  function player(num) { return state.data.players.filter(function (p) { return p.num === num; })[0]; }
+  function labelOf(num) { var p = player(num); return p ? p.label : num + '번'; }
+  function shortName(label) { var n = String(label).replace(/^\d+\s?/, ''); return n === '번' ? '' : n; }
+  // 학생별 오늘 제한: 선생님이 [경기 수 예외]에 적은 학생은 그 숫자, 나머지는 공통 제한
+  function limitOf(num) { var d = state.data; return d && d.limits && d.limits[num] != null ? d.limits[num] : (d ? d.limit : 0); }
+  function special(num) { var d = state.data; return !!(d && d.limits && d.limits[num] != null); }
+  function hasLimit() { var d = state.data; return !!(d && (d.limit || (d.limits && Object.keys(d.limits).length))); }
+  function isFull(num) { var d = state.data, L = limitOf(num); return !!(d && L && (d.today[num] || 0) >= L); }
+  function dots(n, max) {
+    var h = '<span class="dots">';
+    for (var i = 0; i < max; i++) h += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+    return h + '</span>';
+  }
+
+  /* ── 반 · 탭 ── */
+  (function () {
+    var saved = parseInt(recall('league_cls'), 10);
+    if (saved >= 1 && saved <= CLASS_COUNT) state.cls = saved;
+    var h = '';
+    for (var c = 1; c <= CLASS_COUNT; c++) h += '<button data-cls="' + c + '">' + c + '반</button>';
+    $('classes').innerHTML = h;
+  })();
+  $('classes').addEventListener('click', function (e) {
+    var c = e.target.getAttribute('data-cls');
+    if (!c || Number(c) === state.cls) return;
+    endSession(true);
+    state.cls = Number(c); store('league_cls', c);
+    load();
+  });
+  $('tabs').addEventListener('click', function (e) {
+    var t = e.target.getAttribute('data-tab');
+    if (!t) return;
+    state.tab = t; showTab();
+  });
+  function showTab() {
+    Array.prototype.forEach.call($('tabs').children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === state.tab);
+    });
+    ['me', 'rank', 'bracket'].forEach(function (t) {
+      $('tab-' + t).classList.toggle('hidden', !state.data || t !== state.tab);
+    });
+  }
+
+  function load(quiet) {
+    Array.prototype.forEach.call($('classes').children, function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-cls')) === state.cls);
+    });
+    if (!quiet) { $('loading').classList.remove('hidden'); state.data = null; showTab(); }
+    $('loadError').classList.add('hidden');
+    google.script.run
+      .withSuccessHandler(function (d) {
+        if (d.cls !== state.cls) return;
+        state.data = d; $('loading').classList.add('hidden');
+        if (state.me && !player(state.me)) endSession(true);
+        render(); showTab();
+      })
+      .withFailureHandler(function (err) {
+        $('loading').classList.add('hidden');
+        $('loadError').textContent = '불러오지 못했어요: ' + (err && err.message ? err.message : err);
+        $('loadError').classList.remove('hidden');
+      })
+      .getClassData(state.cls);
+  }
+
+  function gTag(p) { return p && p.groupName ? '<i class="gt g' + p.group + '">' + esc(p.groupName) + '</i>' : ''; }
+  function myGroupOf(num) { var p = player(num); return p ? p.group : null; }
+  function sameGroup(a, b) { return !state.data.grouped || myGroupOf(a) === myGroupOf(b); }
+
+  function render() {
+    var d = state.data;
+    $('updated').textContent = d.updated + ' 기준';
+    $('stagebar').classList.toggle('hidden', !d.grouped);
+    if (d.mode === 'doubles') $('stagebar').innerHTML = '<b>' + esc(d.cls + '반 · 🤝 ' + d.roundLabel) + '</b> 같은 조에서 파트너를 바꿔 가며 1인 ' + d.dbl.k + '경기';
+    else if (d.grouped) $('stagebar').innerHTML = '<b>' + esc(d.cls + '반 · ' + d.roundLabel) + '</b> 같은 조 친구와 경기해요';
+    $('recentCard').classList.toggle('hidden', d.mode === 'doubles');
+    renderMe(); renderRank(); renderRecent(); renderMatrix(); showUndo();
+  }
+
+  /* ── 복식 ── */
+  function dblGroupOf(num) { var g = myGroupOf(num); return state.data.dbl.groups[g]; }
+  function myDblMatches(num) {
+    var out = [];
+    state.data.dbl.groups.forEach(function (g) {
+      g.matches.forEach(function (m) { if (m.t1.indexOf(num) >= 0 || m.t2.indexOf(num) >= 0) out.push({ g: g, m: m }); });
+    });
+    return out.sort(function (a, b) { return a.m.no - b.m.no; });
+  }
+  function teamOf(m, num) { return m.t1.indexOf(num) >= 0 ? 1 : 2; }
+  function teamText(nums) { return nums.map(function (n) { return labelOf(n); }).join(' · '); }
+  function renderDblMe() {
+    var d = state.data, num = state.me, box = $('meCard');
+    var me = player(num) || {}, g = dblGroupOf(num);
+    var list = myDblMatches(num);
+    var counted = list.filter(function (x) { return x.m.helpers.indexOf(num) < 0; });
+    var w = counted.filter(function (x) { return x.m.done && (teamOf(x.m, num) === 1 ? x.m.s1 > x.m.s2 : x.m.s2 > x.m.s1); }).length;
+    var doneN = counted.filter(function (x) { return x.m.done; }).length;
+    var h = '<div class="mehead"><div><div class="hi">안녕하세요 👋 · 🤝 복식</div><div class="nm">' + esc(labelOf(num)) +
+      (me.groupName ? '<span class="gpill g' + me.group + '">' + esc(me.groupName) + '</span>' : '') + '</div></div>' +
+      '<button class="endbtn" id="endBtn">다 했어요 · 끝내기</button></div>' +
+      '<div class="idle">아무것도 누르지 않으면 ' + IDLE_SECONDS + '초 뒤 처음 화면으로 돌아가요.</div>';
+    var rank = me.dblRank || '-';
+    h += '<div class="summary">' +
+      '<div><b>' + doneN + '<small style="font-size:13px;color:var(--sub)">/' + counted.length + '</small></b><span>복식 완료</span></div>' +
+      '<div class="sw"><b>' + w + '</b><span>승</span></div>' +
+      '<div class="sl"><b>' + (doneN - w) + '</b><span>패</span></div>' +
+      '<div><b class="' + (rank.length > 4 ? 'sm' : '') + '">' + esc(rank) + '</b><span>복식 순위</span></div></div>';
+    if (limitOf(num)) {
+      var t = d.today[num] || 0, L = limitOf(num);
+      h += '<div class="today' + (isFull(num) ? ' full' : '') + '">오늘 ' + t + ' / ' + L + '경기' + dots(t, L) + (isFull(num) ? ' · 오늘은 끝! 내일 또 해요' : '') + '</div>';
+    }
+    var mine = list.filter(function (x) { return !x.m.done; });
+    if (mine.length) {
+      var nx = mine[0], now = nx.g.nowNos.indexOf(nx.m.no) >= 0;
+      h += '<div class="dnext ' + (now ? 'now' : '') + '">' + (now ? '🏸 지금 차례예요! ' + nx.m.no + '번 경기' :
+        '다음 내 경기: ' + nx.m.no + '번 · 지금 ' + esc(nx.g.label) + '은 ' + nx.g.nowNos.join(', ') + '번 경기 차례예요') + '</div>';
+    } else if (list.length) {
+      h += '<div class="done" style="margin-top:12px">🎉 내 복식 경기를 모두 마쳤어요!</div>';
+    } else {
+      h += '<p class="empty">이번 복식 대진표에 내 경기가 없어요.<br>결석했다면 선생님께 말씀해 주세요.</p>';
+    }
+    h += '<div class="dcards">' + list.map(function (x) {
+      var m = x.m, my = teamOf(m, num), partner = (my === 1 ? m.t1 : m.t2).filter(function (n) { return n !== num; }),
+          opp = my === 1 ? m.t2 : m.t1, help = m.helpers.indexOf(num) >= 0;
+      var cls = 'todo', res = '결과 입력 ›';
+      if (m.done) {
+        var ms = my === 1 ? m.s1 : m.s2, os = my === 1 ? m.s2 : m.s1;
+        cls = ms > os ? 'w' : 'l'; res = (ms > os ? '승 ' : '패 ') + ms + ':' + os;
+      } else if (x.g.nowNos.indexOf(m.no) >= 0) cls += ' now';
+      return '<' + (m.done ? 'div' : 'button') + ' class="dcard ' + cls + '"' + (m.done ? '' : ' data-dm="' + esc(m.key) + '"') + '>' +
+        '<div class="dno">' + m.no + '<small>번 경기</small></div>' +
+        '<div class="who"><span class="lb">파트너</span><b>' + esc(teamText(partner)) + '</b>' +
+        (help ? '<span class="dtag help">도우미 · 내 기록 X</span>' : '') + (m.changed && !m.done ? '<span class="dtag chg">변경됨</span>' : '') +
+        '<br><span class="lb">상대</span>' + esc(teamText(opp)) + '</div>' +
+        '<div class="res">' + res + (m.when && m.done ? '<div class="when" style="font-size:10px;color:var(--sub);font-weight:500">' + esc(m.when) + '</div>' : '') + '</div>' +
+        '</' + (m.done ? 'div' : 'button') + '>';
+    }).join('') + '</div>';
+    var hl = (d.history && d.history[num]) || [], dl = (d.dblHistory && d.dblHistory[num]) || [];
+    if (hl.length > 1) h += '<div class="histline">📈 ' + hl.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join(' → ') + '</div>';
+    if (dl.length) h += '<div class="histline">🤝 ' + dl.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join(' · ') + '</div>';
+    h += '<div class="warn">🙋 <b>복식은 파트너가 매번 바뀌어요.</b><br>꼭 번호 순서대로 하지 않아도 돼요. 4명이 모두 모인 경기부터 해요.</div>';
+    box.innerHTML = h;
+  }
+  function findDbl(key) {
+    var found = null;
+    state.data.dbl.groups.forEach(function (g) { g.matches.forEach(function (m) { if (m.key === key) found = m; }); });
+    return found;
+  }
+  function openDblSheet(m) {
+    var my = teamOf(m, state.me);
+    state.dblMatch = m; state.op = null; showStep(1);
+    $('sheetHint').textContent = '다음 단계에서 상대 팀 친구가 직접 확인해요';
+    $('sideA').querySelector('.who2').textContent = '우리 팀';
+    $('sideB').querySelector('.who2').textContent = '상대 팀';
+    $('nameA').className = 'pn team'; $('nameB').className = 'pn team';
+    $('nameA').textContent = (my === 1 ? m.t1 : m.t2).map(labelOf).join('\n');
+    $('nameB').textContent = (my === 1 ? m.t2 : m.t1).map(labelOf).join('\n');
+    $('sheetTitle').textContent = m.no + '번 복식 경기';
+    $('sa').value = ''; $('sb').value = '';
+    var saved = recall(codeKey());
+    $('code').value = saved || '';
+    $('codeBox').classList.toggle('hidden', !!saved);
+    $('codeOk').classList.toggle('hidden', !saved);
+    updateSheet();
+    $('sheetWrap').classList.add('show');
+  }
+  function dblOpp() { var m = state.dblMatch; return teamOf(m, state.me) === 1 ? m.t2 : m.t1; }
+  function dblMine() { var m = state.dblMatch; return teamOf(m, state.me) === 1 ? m.t1 : m.t2; }
+  function renderDblRank() {
+    var d = state.data, show = d.rankShow || 0;
+    $('rankCard').classList.add('hidden');
+    $('groupRank').innerHTML = d.dbl.groups.map(function (g, gi) {
+      var rows = g.rows.filter(function (s) { return !show || (s.rank != null && s.rank <= show); });
+      var doneN = g.matches.filter(function (m) { return m.done; }).length;
+      var body = rows.length ? rows.map(function (s) {
+        var rk = s.rank == null ? '<span class="muted">-</span>' : '<span class="rk ' + (s.rank <= 3 ? 'r' + s.rank : '') + '">' + s.rank + '</span>';
+        return '<tr><td>' + rk + '</td><td class="name">' + esc(s.label) + '</td><td>' + s.g + '</td><td>' + s.w + '</td><td>' + s.l + '</td><td>' + diffText(s) + '</td></tr>';
+      }).join('') : '<tr><td colspan="6" class="muted">아직 경기 기록이 없어요.</td></tr>';
+      return '<div class="card"><div class="ghead"><h2>' + esc(d.cls + '반 복식 순위') + '</h2><span class="gpill g' + gi + '">' + esc(g.label) + '</span></div>' +
+        '<p class="gnote" style="margin:0 0 8px">' + doneN + ' / ' + g.matches.length + '경기 진행</p>' +
+        '<div style="overflow-x:auto"><table><thead><tr><th>순위</th><th style="text-align:left">이름</th><th>경기</th><th>승</th><th>패</th><th>득실</th></tr></thead><tbody>' +
+        body + '</tbody></table></div></div>';
+    }).join('') + '<p class="muted" style="margin:10px 2px 0">복식은 파트너가 매번 바뀌어서 개인 순위로 매겨요. 이긴 경기 수 → 점수 차 합계 순이에요.</p>';
+  }
+  function renderDblMatches() {
+    var d = state.data;
+    $('matrixBox').innerHTML = d.dbl.groups.map(function (g, gi) {
+      var rows = g.matches.map(function (m) {
+        var isNow = !m.done && g.nowNos.indexOf(m.no) >= 0;
+        var st = m.done ? '<b style="color:var(--win)">' + m.s1 + ' : ' + m.s2 + '</b>' : isNow ? '<b style="color:var(--win)">지금 차례</b>' : '<span class="muted">남음</span>';
+        return '<tr class="' + (isNow ? 'nowrow' : '') + '"><td>' + m.no + '</td><td class="t">' + esc(m.t1l.join(' · ')) + '</td><td>' + st +
+          '</td><td class="t">' + esc(m.t2l.join(' · ')) + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="muted">대진이 없어요.</td></tr>';
+      return '<div class="mgroup"><h3><span class="gpill g' + gi + '" style="margin:0">' + esc(g.label) + '</span></h3>' +
+        '<table class="mlist"><thead><tr><th>번호</th><th style="text-align:left">팀 1</th><th>점수</th><th style="text-align:left">팀 2</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }).join('');
+  }
+
+  /* ── 내 경기 ── */
+  function renderMe() {
+    var d = state.data, box = $('meCard');
+    if (!state.me) {
+      var h = '<div class="who"><h2>누가 입력하나요?</h2><p class="muted" style="margin:0">내 번호를 눌러 주세요.' +
+        (d.limit ? ' (한 사람당 하루 ' + d.limit + '경기)' : '') + '</p></div><div class="pick">';
+      d.players.forEach(function (p) {
+        h += '<button data-pick="' + p.num + '" class="' + (isFull(p.num) ? 'full' : '') + '"><b>' + p.num + '</b>' + gTag(p) + '<span>' +
+          esc((shortName(p.label) || ' ')) + '</span>' + (isFull(p.num) ? '<em class="xb end">오늘 끝</em>' : special(p.num) ? '<em class="xb">오늘 ' + limitOf(p.num) + '경기</em>' : '') + '</button>';
+      });
+      box.innerHTML = h + '</div>';
+      return;
+    }
+    if (d.mode === 'doubles') { renderDblMe(); return; }
+    var num = state.me, rec = d.records[num];
+    var played = {};
+    rec.played.forEach(function (x) { played[x.op] = x; });
+    var w = rec.played.filter(function (x) { return x.my > x.their; }).length;
+    var l = rec.played.length - w, total = rec.played.length + rec.remaining.length;
+    var me = player(num) || {};
+    var rank = me.rankText || '-';
+    var pct = function (n) { return total ? (n / total * 100) : 0; };
+
+    var h = '<div class="mehead"><div><div class="hi">안녕하세요 👋</div><div class="nm">' + esc(labelOf(num)) + (me.groupName ? '<span class="gpill g' + me.group + '">' + esc(me.groupName) + '</span>' : '') + '</div></div>' +
+      '<button class="endbtn" id="endBtn">다 했어요 · 끝내기</button></div>' +
+      '<div class="idle">아무것도 누르지 않으면 ' + IDLE_SECONDS + '초 뒤 처음 화면으로 돌아가요.</div>';
+    var intro = d.intro && d.intro[num];
+    if (intro) h += '<div class="intro ' + esc(intro.kind) + '">' + esc(intro.text) + '</div>';
+    var hl = (d.history && d.history[num]) || [];
+    if (hl.length > 1 || (hl.length && !d.grouped)) {
+      h += '<div class="histline">📈 ' + hl.map(function (t, i) {
+        return '<span class="' + (i === hl.length - 1 && d.grouped ? 'now' : '') + '">' + esc(t) + '</span>';
+      }).join(' → ') + '</div>';
+    }
+    h += '<div class="summary">' +
+      '<div><b>' + rec.played.length + '<small style="font-size:13px;color:var(--sub)">/' + total + '</small></b><span>경기 완료</span></div>' +
+      '<div class="sw"><b>' + w + '</b><span>승</span></div>' +
+      '<div class="sl"><b>' + l + '</b><span>패</span></div>' +
+      '<div><b class="' + (rank.length > 4 ? 'sm' : '') + '">' + esc(rank) + '</b><span>' + (d.grouped ? '조 안 순위' : '현재 순위') + '</span></div></div>';
+    if (limitOf(num)) {
+      var t = d.today[num] || 0, L = limitOf(num);
+      h += '<div class="today' + (isFull(num) ? ' full' : '') + '">오늘 ' + t + ' / ' + L + '경기' + dots(t, L) +
+        (isFull(num) ? ' · 오늘은 끝! 내일 또 해요' : special(num) ? ' · <b style="color:var(--navy-2)">선생님이 오늘 ' + L + '경기로 정해 줬어요</b>' : '') + '</div>';
+    }
+    h += '<div class="progress"><div class="track"><i class="tw" style="width:' + pct(w) + '%"></i><i class="tl" style="width:' + pct(l) + '%"></i></div>' +
+      '<p><span>' + Math.round(pct(rec.played.length)) + '% 진행</span><span>남은 상대 <b style="color:var(--ink)">' + rec.remaining.length + '명</b></span></p></div>';
+    h += '<div class="filters">' +
+      [['all', '전체 ' + total], ['todo', '남은 상대 ' + rec.remaining.length], ['done', '끝난 경기 ' + rec.played.length]]
+        .map(function (f) { return '<button data-f="' + f[0] + '" class="' + (state.filter === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') +
+      '</div>';
+
+    var others = d.players.filter(function (p) { return p.num !== num && sameGroup(p.num, num); });
+    var tiles = others.filter(function (p) {
+      var isDone = !!played[p.num];
+      return state.filter === 'all' || (state.filter === 'done' ? isDone : !isDone);
+    }).map(function (p) {
+      var x = played[p.num], nm = shortName(p.label) || ' ';
+      if (x) {
+        var win = x.my > x.their;
+        return '<div class="tile ' + (win ? 'w' : 'l') + (state.fresh === p.num ? ' new' : '') + '"><div class="no">' + p.num + '</div><div class="nm">' + esc(nm) +
+          '</div><div class="st">' + (win ? '승 ' : '패 ') + x.my + ':' + x.their + '</div>' +
+          (x.when ? '<div class="when">' + esc(x.when) + '</div>' : '') + '</div>';
+      }
+      var rest = isFull(p.num) || isFull(num);
+      return '<button class="tile ' + (rest ? 'rest' : 'todo') + '" data-op="' + p.num + '"><div class="no">' + p.num + '</div><div class="nm">' + esc(nm) +
+        '</div><div class="st">' + (isFull(p.num) ? '오늘 끝' : isFull(num) ? '내일 하기' : '결과 입력 ›') + '</div></button>';
+    });
+    rec.played.forEach(function (x) {   // 전출한 친구와의 경기(인정일 때)
+      if (others.some(function (p) { return p.num === x.op; }) || state.filter === 'todo') return;
+      var win = x.my > x.their;
+      tiles.push('<div class="tile ' + (win ? 'w' : 'l') + '"><div class="no">' + x.op + '</div><div class="nm">전출</div><div class="st">' +
+        (win ? '승 ' : '패 ') + x.my + ':' + x.their + '</div></div>');
+    });
+    if (tiles.length) h += '<div class="tiles">' + tiles.join('') + '</div>';
+    else h += state.filter === 'todo' ? '<div class="done">🎉 모든 상대와 경기를 마쳤어요!</div>' : '<p class="empty">아직 끝난 경기가 없어요.</p>';
+    h += '<div class="legend"><span><i style="background:var(--win-bg);border:1px solid #B7E1C3"></i>이김</span>' +
+      '<span><i style="background:var(--lose-bg);border:1px solid #F6C6BF"></i>짐</span>' +
+      '<span><i style="background:#fff;border:1.5px dashed #9FB3C8"></i>아직 안 함 (누르면 결과 입력)</span>' +
+      (hasLimit() ? '<span><i style="background:#F6F8FB;border:1.5px dashed #D5DEE8"></i>오늘 끝</span>' : '') + '</div>' +
+      '<div class="warn">🙋 <b>내가 하지 않은 경기가 있나요?</b><br>카드에 적힌 <b>날짜와 상대</b>를 기억해서 선생님께 말씀해 주세요.</div>';
+    box.innerHTML = h;
+    state.fresh = null;
+  }
+
+  $('meCard').addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-pick]'))) { startSession(Number(t.getAttribute('data-pick'))); return; }
+    if (e.target.closest('#endBtn')) { endSession(); return; }
+    if ((t = e.target.closest('[data-f]'))) { state.filter = t.getAttribute('data-f'); renderMe(); return; }
+    if ((t = e.target.closest('[data-dm]'))) {
+      var dm = findDbl(t.getAttribute('data-dm'));
+      if (!dm) { load(true); return; }
+      if (isFull(state.me)) { toast('오늘은 경기를 모두 했어요. 내일 또 해요!', 'err'); return; }
+      var full = dm.t1.concat(dm.t2).filter(function (n) { return isFull(n); });
+      if (full.length) { toast(full.join(', ') + '번 친구는 오늘 경기를 모두 했어요.', 'err'); return; }
+      openDblSheet(dm); return;
+    }
+    if ((t = e.target.closest('[data-op]'))) {
+      var op = Number(t.getAttribute('data-op'));
+      if (isFull(state.me)) { toast('오늘은 경기를 모두 했어요. 내일 또 해요!', 'err'); return; }
+      if (isFull(op)) { toast('이 친구는 오늘 경기를 모두 했어요. 다른 친구와 해 보세요!', 'err'); return; }
+      openSheet(op);
+    }
+  });
+
+  /* ── 한 명씩 쓰기: 시작 · 끝 · 자동 초기화 ── */
+  var idleTimer = null;
+  function startSession(num) {
+    state.me = num; state.filter = 'all'; state.undo = null;
+    renderMe(); showUndo(); bump(); window.scrollTo(0, 0);
+    load(true);   // 다른 태블릿에서 저장한 경기까지 최신으로
+    if (isFull(num)) toast('오늘은 경기를 모두 했어요. 내 기록만 볼 수 있어요.');
+  }
+  function endSession(silent) {
+    clearTimeout(idleTimer);
+    var had = !!state.me;
+    state.me = null; state.op = null; state.undo = null; state.filter = 'all';
+    closeSheet();
+    if (state.data) { renderMe(); showUndo(); }
+    if (had && !silent) { window.scrollTo(0, 0); toast('수고했어요! 다음 친구 차례예요 👋', 'ok'); }
+    if (had && state.data) load(true);
+  }
+  // 처음 화면(번호 고르기)에 있을 때는 1분마다 최신으로
+  setInterval(function () {
+    if (!state.me && state.data && !document.hidden && !$('sheetWrap').classList.contains('show')) load(true);
+  }, 60000);
+  function bump() {
+    clearTimeout(idleTimer);
+    if (state.me) idleTimer = setTimeout(function () {
+      endSession(true);
+      state.tab = 'me'; showTab(); window.scrollTo(0, 0);
+      toast('오래 쉬어서 처음 화면으로 돌아왔어요');
+    }, IDLE_SECONDS * 1000);
+  }
+  ['pointerdown', 'keydown', 'input'].forEach(function (ev) { document.addEventListener(ev, bump, true); });
+
+  /* ── 결과 입력 창 ── */
+  var padTries = 0;
+  function showStep(n) {
+    $('step1').classList.toggle('hidden', n !== 1);
+    $('step2').classList.toggle('hidden', n !== 2);
+    $('sheetTitle').textContent = n === 1 ? (state.dblMatch ? state.dblMatch.no + '번 복식 경기' : '경기 결과 입력') : (state.dblMatch ? '상대 팀 확인' : '상대 친구 확인');
+  }
+  function openSheet(op) {
+    state.op = op; state.dblMatch = null; showStep(1);
+    $('sheetHint').textContent = '다음 단계에서 상대 친구가 직접 확인해요';
+    $('sideA').querySelector('.who2').textContent = '나';
+    $('sideB').querySelector('.who2').textContent = '상대';
+    $('nameA').className = 'pn'; $('nameB').className = 'pn';
+    $('nameA').textContent = labelOf(state.me);
+    $('nameB').textContent = labelOf(op);
+    $('sa').value = ''; $('sb').value = '';
+    var saved = recall(codeKey());
+    $('code').value = saved || '';
+    $('codeBox').classList.toggle('hidden', !!saved);
+    $('codeOk').classList.toggle('hidden', !saved);
+    updateSheet();
+    $('sheetWrap').classList.add('show');
+  }
+  function closeSheet() { $('sheetWrap').classList.remove('show'); state.op = null; state.dblMatch = null; }
+  $('sheetClose').addEventListener('click', closeSheet);
+  $('sheetWrap').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
+  $('changeCode').addEventListener('click', function (e) {
+    e.preventDefault(); forget(codeKey());
+    $('code').value = ''; $('codeBox').classList.remove('hidden'); $('codeOk').classList.add('hidden');
+    $('code').focus(); updateSheet();
+  });
+
+  function scores() {
+    var a = $('sa').value.trim(), b = $('sb').value.trim();
+    return { a: a, b: b, na: Number(a), nb: Number(b) };
+  }
+  function updateSheet() {
+    var s = scores(), btn = $('saveBtn');
+    var ok = s.a !== '' && s.b !== '' && s.na >= 0 && s.nb >= 0 && s.na <= 30 && s.nb <= 30 && s.na % 1 === 0 && s.nb % 1 === 0;
+    var winA = ok && s.na > s.nb, winB = ok && s.nb > s.na;
+    $('sideA').classList.toggle('win', winA); $('sideB').classList.toggle('win', winB);
+    $('sideA').querySelector('.crown').textContent = winA ? '🏆' : '';
+    $('sideB').querySelector('.crown').textContent = winB ? '🏆' : '';
+    btn.classList.remove('go');
+    if (!ok) { btn.disabled = true; btn.textContent = '두 사람의 점수를 입력해 주세요'; return; }
+    if (s.na === s.nb) { btn.disabled = true; btn.textContent = '동점은 저장할 수 없어요'; return; }
+    if (!$('code').value.trim()) { btn.disabled = true; btn.textContent = '입력 코드를 적어 주세요'; return; }
+    btn.disabled = false; btn.classList.add('go');
+    btn.textContent = '🏆 ' + (state.dblMatch ? (winA ? '우리 팀' : '상대 팀') : labelOf(winA ? state.me : state.op)) + ' 승리 · 다음 ›';
+  }
+  ['sa', 'sb', 'code'].forEach(function (id) { $(id).addEventListener('input', updateSheet); });
+  document.addEventListener('click', function (e) {
+    var el = e.target, s = el.getAttribute && el.getAttribute('data-step'), q = el.getAttribute && el.getAttribute('data-q');
+    if (s) {
+      var p = s.split(':'), inp = $(p[0]);
+      inp.value = Math.max(0, Math.min(30, (parseInt(inp.value, 10) || 0) + Number(p[1])));
+      updateSheet();
+    } else if (q) {
+      var r = q.split(':'); $(r[0]).value = r[1]; updateSheet();
+    }
+  });
+
+  // 1단계 → 2단계: 상대가 자기 번호를 눌러야 저장
+  $('saveBtn').addEventListener('click', function () {
+    if (state.busy || this.disabled) return;
+    var s = scores(), nums;
+    if (state.dblMatch) {
+      var dm = state.dblMatch;
+      $('confirmMatch').innerHTML = esc(dblMine().join('·') + '번') + '<span class="sc">' + s.na + ' : ' + s.nb + '</span>' + esc(dblOpp().join('·') + '번');
+      $('askName').textContent = '상대 팀(' + dblOpp().join('·') + '번) 중 한';
+      nums = state.data.players.filter(function (p) { return sameGroup(p.num, state.me); }).map(function (p) { return p.num; })
+        .concat(dm.t1, dm.t2).filter(function (n, i, a) { return a.indexOf(n) === i && n !== state.me; }).sort(function (a, b) { return a - b; });
+    } else {
+      $('confirmMatch').innerHTML = esc(labelOf(state.me)) + '<span class="sc">' + s.na + ' : ' + s.nb + '</span>' + esc(labelOf(state.op));
+      $('askName').textContent = labelOf(state.op);
+      nums = state.data.players.map(function (p) { return p.num; }).filter(function (n) { return n !== state.me && sameGroup(n, state.me); });
+    }
+    $('pad').innerHTML = nums.map(function (n) { return '<button data-pad="' + n + '">' + n + '</button>'; }).join('');
+    padTries = 0; showStep(2);
+  });
+  $('backBtn').addEventListener('click', function () { showStep(1); });
+  $('pad').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pad]');
+    if (!b || state.busy) return;
+    var n = Number(b.getAttribute('data-pad'));
+    var okNum = state.dblMatch ? dblOpp().indexOf(n) >= 0 : n === state.op;
+    if (!okNum) {
+      padTries++;
+      if (padTries >= 3) { closeSheet(); toast('확인이 3번 틀려서 입력을 닫았어요. 상대와 함께 다시 해 주세요.', 'err'); return; }
+      toast('번호가 맞지 않아요. ' + (state.dblMatch ? '상대 팀 ' + dblOpp().join('·') + '번 중 한 명이' : state.op + '번 친구가') + ' 직접 눌러 주세요!', 'err');
+      return;
+    }
+    save(n);
+  });
+
+  function save(confirmNum) {
+    if (state.busy) return;
+    var s = scores(), me = state.me, op = state.op, cls = state.cls, code = $('code').value.trim();
+    var dm = state.dblMatch, undoA = dm ? dblMine().join('·') + '번' : labelOf(me), undoB = dm ? dblOpp().join('·') + '번' : labelOf(op);
+    state.busy = true; $('pad').style.opacity = .5; toast('저장 중…');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.busy = false; $('pad').style.opacity = 1;
+        if (!res.ok) {
+          if (res.message.indexOf('입력 코드') >= 0) {
+            forget('league_code_' + cls); $('code').value = '';
+            $('codeBox').classList.remove('hidden'); $('codeOk').classList.add('hidden');
+          }
+          showStep(1); updateSheet(); toast(res.message, 'err');
+          if (/이미 기록|이미 입력|오늘 경기|대진표가 바뀌|복식 시간|선수가 아니/.test(res.message)) { closeSheet(); load(true); }
+          return;
+        }
+        store('league_code_' + cls, code);
+        if (state.me === me && res.undo) {
+          state.undo = { token: res.undo.token, exp: Date.now() + res.undo.seconds * 1000,
+                         a: undoA, s: s.na + ' : ' + s.nb, b: undoB };
+        }
+        closeSheet();
+        state.fresh = op; state.filter = 'all';
+        if (res.data && res.data.cls === state.cls) { state.data = res.data; render(); }
+        toast('✓ 저장했어요! 다 했으면 \'끝내기\'를 눌러 주세요', 'ok');
+      })
+      .withFailureHandler(function () {
+        state.busy = false; $('pad').style.opacity = 1; showStep(1); updateSheet();
+        toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'err');
+      })
+      [dm ? 'submitDoubles' : 'submitGame'](dm
+        ? { cls: cls, key: dm.key, me: String(me), my: String(s.na), op: String(s.nb), code: code, confirm: String(confirmNum), device: DEVICE }
+        : { cls: cls, a: String(me), b: String(op), sa: String(s.na), sb: String(s.nb), code: code, confirm: String(confirmNum), device: DEVICE });
+  }
+
+  /* ── 저장 직후 2분 취소 (이번 사람이 쓰는 동안만) ── */
+  var undoTimer = null;
+  function showUndo() {
+    clearInterval(undoTimer);
+    var u = state.undo, bar = $('undoBar');
+    if (!u || !state.me || u.exp <= Date.now()) { bar.classList.add('hidden'); state.undo = null; return; }
+    bar.classList.remove('hidden');
+    $('undoText').innerHTML = esc(u.a) + '<span class="sc">' + esc(u.s) + '</span>' + esc(u.b);
+    var btn = $('undoBtn'); btn.classList.remove('sure'); btn.disabled = false;
+    var tick = function () {
+      var left = Math.ceil((u.exp - Date.now()) / 1000);
+      if (left <= 0 || state.undo !== u) { clearInterval(undoTimer); bar.classList.add('hidden'); if (state.undo === u) state.undo = null; return; }
+      if (!btn.classList.contains('sure')) btn.textContent = '취소 ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    };
+    tick(); undoTimer = setInterval(tick, 1000);
+  }
+  $('undoBtn').addEventListener('click', function () {
+    var btn = this, u = state.undo;
+    if (!u) { showUndo(); return; }
+    if (!btn.classList.contains('sure')) { btn.classList.add('sure'); btn.textContent = '정말 취소?'; return; }
+    btn.disabled = true; btn.textContent = '취소 중…';
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.undo = null; showUndo();
+        if (!res.ok) { toast(res.message, 'err'); return; }
+        toast('↩ ' + res.message, 'ok');
+        if (res.data && res.data.cls === state.cls) { state.data = res.data; render(); }
+      })
+      .withFailureHandler(function () { btn.disabled = false; toast('취소하지 못했어요. 다시 눌러 주세요.', 'err'); })
+      .undoGame({ token: u.token });
+  });
+
+  /* ── 순위 · 최근 기록 · 대진표 ── */
+  function rateText(s) { return s.rate == null ? '' : (Math.round(s.rate * 1000) / 10) + '%'; }
+  function diffText(s) { return s.g ? '<span class="' + (s.diff > 0 ? 'pos' : s.diff < 0 ? 'neg' : '') + '">' + (s.diff > 0 ? '+' : '') + s.diff + '</span>' : ''; }
+  function renderGroupRank() {
+    var d = state.data, show = d.rankShow || 0;
+    $('rankCard').classList.add('hidden');
+    $('groupRank').innerHTML = d.groups.map(function (g, gi) {
+      var rows = g.rows.filter(function (s) { return !show || (s.rank != null && s.rank <= show); });
+      var body = rows.length ? rows.map(function (s) {
+        var rk = s.rank == null ? '<span class="muted">-</span>' : '<span class="rk ' + (s.rank <= 3 ? 'r' + s.rank : '') + '">' + s.rank + '</span>';
+        var tag = s.zone === 'up' ? '<span class="ztag up">⬆ 승격 구역</span>'
+          : s.zone === 'down' ? '<span class="ztag dn">다음 라운드 ' + esc(s.next) + '</span>' : '';
+        return '<tr class="' + (s.zone === 'up' ? 'zup' : '') + '"><td>' + rk + '</td><td class="name">' + esc(s.label) + tag + '</td><td>' + s.g +
+          '</td><td>' + s.w + '</td><td>' + s.l + '</td><td>' + diffText(s) + '</td><td>' + rateText(s) + '</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="muted">아직 경기 기록이 없어요.</td></tr>';
+      return '<div class="card"><div class="ghead"><h2>' + esc(d.cls + '반 순위') + '</h2><span class="gpill g' + gi + '">' + esc(g.label) + '</span></div>' +
+        '<div style="overflow-x:auto"><table><thead><tr><th>순위</th><th style="text-align:left">이름</th><th>경기</th><th>승</th><th>패</th><th>득실</th><th>승률</th></tr></thead><tbody>' +
+        body + '</tbody></table></div>' +
+        (gi > 0 ? '<p class="gnote">라운드가 끝나면 위 ' + d.moveN + '명은 위 조로 올라가요.</p>' : '') + '</div>';
+    }).join('') + '<p class="muted" style="margin:10px 2px 0">조 안 순위는 승수 → 승자승(동점끼리 맞대결) → 승률 → 득실 순으로 정해요.</p>';
+  }
+  function renderRank() {
+    if (state.data.mode === 'doubles') { renderDblRank(); return; }
+    if (state.data.grouped) { renderGroupRank(); return; }
+    $('groupRank').innerHTML = ''; $('rankCard').classList.remove('hidden');
+    var all = state.data.standings, show = state.data.rankShow || 0;
+    var rows = all.filter(function (s) { return s.rank != null && (!show || s.rank <= show); });
+    if (!show) rows = all;
+    $('rankTitle').textContent = state.data.cls + '반 순위표' + (show ? ' · TOP ' + show : '');
+    if (!rows.length) { $('rankBody').innerHTML = '<tr><td colspan="7" class="muted">아직 순위가 없어요. 첫 경기를 기다리는 중!</td></tr>'; $('rankMore').innerHTML = ''; return; }
+    var hidden = all.filter(function (s) { return s.rank != null; }).length - rows.filter(function (s) { return s.rank != null; }).length;
+    $('rankMore').innerHTML = show && hidden > 0
+      ? '그 밖에 ' + hidden + '명이 경기 중이에요. 💪<br>내 순위는 \'내 경기\'에서 내 번호를 누르면 볼 수 있어요.' : '';
+    $('rankBody').innerHTML = rows.map(function (s) {
+      var rk = s.rank == null ? '<span class="muted">-</span>'
+        : '<span class="rk ' + (s.rank <= 3 ? 'r' + s.rank : '') + '">' + s.rank + '</span>';
+      var rate = s.rate == null ? '' : (Math.round(s.rate * 1000) / 10) + '%';
+      var diff = s.g ? '<span class="' + (s.diff > 0 ? 'pos' : s.diff < 0 ? 'neg' : '') + '">' + (s.diff > 0 ? '+' : '') + s.diff + '</span>' : '';
+      return '<tr><td>' + rk + '</td><td class="name">' + esc(s.label) + '</td><td>' + s.g + '</td><td>' + s.w +
+        '</td><td>' + s.l + '</td><td>' + diff + '</td><td>' + rate + '</td></tr>';
+    }).join('');
+  }
+  function renderRecent() {
+    var r = state.data.recent;
+    if (!r.length) { $('recent').innerHTML = '<li class="muted">아직 기록이 없어요.</li>'; return; }
+    $('recent').innerHTML = r.map(function (g) {
+      var aw = g.sa > g.sb, bw = g.sb > g.sa;
+      return '<li class="' + (g.excluded ? 'x' : '') + '"><span class="t">' + esc(g.time) + '</span><span class="m">' +
+        '<span class="' + (aw ? 'w' : '') + '">' + esc(g.a) + '</span><span class="sc">' + g.sa + ' : ' + g.sb + '</span>' +
+        '<span class="' + (bw ? 'w' : '') + '">' + esc(g.b) + '</span>' +
+        (g.excluded ? ' <span class="muted">(제외)</span>' : '') + '</span></li>';
+    }).join('');
+  }
+  function renderMatrix() {
+    var d = state.data;
+    $('brTitle').textContent = d.mode === 'doubles' ? '복식 대진표' : '전체 대진표';
+    $('brSub').textContent = d.mode === 'doubles' ? '초록 줄이 지금 차례예요. 번호 순서대로 하면 같은 친구가 연달아 뛰지 않아요.' : '가로줄 학생 기준 점수예요. 초록=승, 빨강=패';
+    if (d.mode === 'doubles') { renderDblMatches(); return; }
+    if (d.grouped) {
+      $('matrixBox').innerHTML = d.groups.map(function (g, gi) {
+        var ps = d.players.filter(function (p) { return p.group === gi; });
+        return '<div class="mgroup"><h3><span class="gpill g' + gi + '" style="margin:0">' + esc(g.label) + '</span></h3>' + matrixHtml(ps) + '</div>';
+      }).join('');
+      return;
+    }
+    $('matrixBox').innerHTML = matrixHtml(d.players);
+  }
+  function matrixHtml(ps) {
+    var rec = state.data.records;
+    var h = '<div class="matrix"><table><thead><tr><th class="rowh">이름</th>';
+    ps.forEach(function (p) { h += '<th>' + p.num + '</th>'; });
+    h += '</tr></thead><tbody>';
+    ps.forEach(function (p) {
+      var map = {};
+      (rec[p.num] ? rec[p.num].played : []).forEach(function (x) { map[x.op] = x; });
+      h += '<tr><td class="rowh">' + esc(p.label) + '</td>';
+      ps.forEach(function (q) {
+        if (q.num === p.num) { h += '<td class="self"></td>'; return; }
+        var x = map[q.num];
+        h += x ? '<td class="' + (x.my > x.their ? 'w' : 'l') + '">' + x.my + ':' + x.their + '</td>' : '<td></td>';
+      });
+      h += '</tr>';
+    });
+    return h + '</tbody></table></div>';
+  }
+
+  $('refresh').addEventListener('click', function () { load(true); toast('새로고침했어요'); });
+  load();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
