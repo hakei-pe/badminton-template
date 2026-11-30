@@ -11,6 +11,10 @@
 
   function toUrl(v) {
     v = (v || '').trim();
+    // 학생용 링크(…#api=아이디)를 붙여 넣어도 알아듣게
+    try { v = decodeURIComponent(v); } catch (e) {}
+    var lm = v.match(/#(?:api|연결)=([\w-]+)/);
+    if (lm) v = lm[1];
     if (RE.test(v)) return v;
     if (ID_RE.test(v)) return 'https://script.google.com/macros/s/' + v + '/exec';
     return '';
@@ -74,7 +78,7 @@
         '</div>' +
         '<ol style="font-size:14px;padding-left:20px;margin:0 0 16px">' +
           '<li>사본 시트 메뉴 <b>🏸 리그전 → 웹앱 주소 보기</b>를 눌러요.</li>' +
-          '<li>나온 주소(…/exec로 끝남)를 복사해 아래에 붙여 넣어요.</li>' +
+          '<li>나온 주소(…/exec로 끝남)나 학생용 링크를 아래에 붙여 넣어요.</li>' +
         '</ol>' +
         '<input id="bmtpl-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" ' +
           'style="width:100%;box-sizing:border-box;font-size:15px;padding:12px;border:1.5px solid #C9CED6;border-radius:10px">' +
@@ -98,7 +102,7 @@
       btn.onclick = function () {
         var url = toUrl(input.value);
         if (!url) {
-          say('주소 모양이 달라요. https://script.google.com/macros/s/…/exec 형태인지 확인해 주세요.');
+          say('주소 모양이 달라요. 웹앱 주소(…/exec) 또는 학생용 링크(…#api=…)를 넣어 주세요.');
           return;
         }
         btn.disabled = true;
