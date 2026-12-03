@@ -193,6 +193,8 @@
   @media (min-width: 600px) { .pad { grid-template-columns: repeat(6, 1fr); } }
   .pad button { border: 1px solid #CBD5E1; background: #fff; border-radius: 12px; padding: 14px 0; font-size: 20px; font-weight: 800; color: var(--ink); cursor: pointer; }
   .pad button:active { background: #EEF4FB; border-color: var(--navy-2); }
+  .pad .saving { grid-column: 1 / -1; text-align: center; padding: 22px 8px; font-size: 18px; font-weight: 800; color: var(--navy-2); background: #EEF4FB; border-radius: 12px; }
+  .pad .saving small { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #64748B; }
   .btn.ghost2 { background: #EEF2F7; color: var(--navy); font-size: 15px; padding: 13px; }
   .more { text-align: center; color: var(--sub); font-size: 13px; padding: 14px 0 2px; line-height: 1.5; }
   /* 조별 리그 */
@@ -851,10 +853,13 @@
     if (state.busy) return;
     var s = scores(), me = state.me, op = state.op, cls = state.cls, code = $('code').value.trim();
     var dm = state.dblMatch, undoA = dm ? dblMine().join('·') + '번' : labelOf(me), undoB = dm ? dblOpp().join('·') + '번' : labelOf(op);
-    state.busy = true; $('pad').style.opacity = .5; toast('저장 중…');
+    state.busy = true; toast('저장 중…');
+    // 저장하는 동안: 번호판 대신 안내를 보여 주고, 뒤로 가기 버튼을 숨겨서 두 번 누르지 않게
+    $('pad').innerHTML = '<div class="saving">⏳ 저장하고 있어요…<small>화면을 닫지 말고 잠시만 기다려 주세요</small></div>';
+    $('backBtn').classList.add('hidden');
     google.script.run
       .withSuccessHandler(function (res) {
-        state.busy = false; $('pad').style.opacity = 1;
+        state.busy = false; $('backBtn').classList.remove('hidden');
         if (!res.ok) {
           if (res.message.indexOf('입력 코드') >= 0) {
             forget('league_code_' + cls); $('code').value = '';
@@ -875,7 +880,7 @@
         toast('✓ 저장했어요! 다 했으면 \'끝내기\'를 눌러 주세요', 'ok');
       })
       .withFailureHandler(function () {
-        state.busy = false; $('pad').style.opacity = 1; showStep(1); updateSheet();
+        state.busy = false; $('backBtn').classList.remove('hidden'); showStep(1); updateSheet();
         toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.', 'err');
       })
       [dm ? 'submitDoubles' : 'submitGame'](dm
